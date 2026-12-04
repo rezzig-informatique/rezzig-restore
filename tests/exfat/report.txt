@@ -1,0 +1,3 @@
+MATCH   /ملف.docx 25000 bytes
+MATCH   /Camera/IMG_2024_long_file_name_for_testing.jpg 70005 bytes
+ABSENT(overwritten, expected) /Camera/lost.bin 9000 bytes
