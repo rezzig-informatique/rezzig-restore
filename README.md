@@ -1,63 +1,76 @@
 # rezzig-restore — مسترجع رزيق
 
-**AR | EN** — free, open-source data-recovery app for Windows with an Arabic (RTL) interface. Beta.
+برنامج **مجاني ومفتوح المصدر** لاسترجاع الملفات المحذوفة على Windows، بواجهة **عربية** كاملة (من اليمين لليسار). نسخة تجريبية (Beta).
 
-برنامج مجاني ومفتوح المصدر لاسترجاع الملفات المحذوفة، بواجهة عربية. نسخة تجريبية (Beta).
+Free, open-source data-recovery app for Windows with a full Arabic (RTL) interface. Beta.
 
-| | |
-|---|---|
-| ![اختيار القرص / Drive picker](docs/start.png) | ![الأقراص / Drives](docs/drives.png) |
-| ![النتائج v1.3 / Results v1.3](docs/results-v13.png) | ![نتائج NTFS / NTFS results](docs/ntfs-results.png) |
+| 1 | 2 | 3 |
+|---|---|---|
+| ![start](docs/1-start.png) | ![results](docs/2-results.png) | ![recover](docs/3-recover.png) |
+
+*Screenshots: the app scanning a generated test disk image, not a real disk. / لقطات من فحص صورة قرص تجريبية، وليس قرصاً حقيقياً.*
+
+---
 
 ## العربية
 
-### ماذا يفعل
-- **فحص سريع بالأسماء (FAT وNTFS وexFAT):** ماسح مكتوب من الصفر يسترجع الملفات المحذوفة **بأسمائها الأصلية ومجلداتها** (حتى المجلدات المحذوفة)، ويتتبع الملفات المجزّأة في NTFS، ويكشف الملفات التي كُتب فوقها ولا يمكن استرجاعها.
+### طريقة الاستعمال
+1. حمّل ملف zip من صفحة **Releases**، فُكّ الضغط، ثم انقر بالزر الأيمن على `REZZIG-Restore.exe` واختر **تشغيل كمسؤول**.
+2. اختر القرص أو الفلاشة التي ضاعت منها الملفات. **لا تكتب أي شيء جديد على ذلك القرص.**
+3. اختر نمط الفحص (الزر في الأسفل) ثم اضغط «ابدأ الفحص».
+4. حدّد الملفات، ثم «استرجاع المحدد» واختر مجلداً على **قرص آخر**.
+
+### أنماط الفحص
+- **فحص سريع بالأسماء (FAT وNTFS وexFAT):** ماسح مكتوب من الصفر يسترجع الملفات المحذوفة **بأسمائها الأصلية ومجلداتها** (حتى المجلدات المحذوفة)، ويرتّب الملفات المجزّأة في NTFS، ويكشف الملفات التي كُتب فوقها ولا يمكن استرجاعها. يدعم الأقراص الكاملة (MBR وGPT) فيفحص كل القسم على حدة.
 - **فحص المساحة الحرة / فحص عميق (RAW):** بمحرك PhotoRec الرسمي (أكثر من 480 صيغة)، للأقراص المهيّأة (فورمات) أو التالفة. الأسماء لا تُسترجع في هذا النمط.
-- معاينة، فلترة حسب النوع، فحص سلامة الملف (سليم / جزئي)، واسترجاع إلى مجلد.
-- **القرص المفحوص يُقرأ فقط** ولا يُكتب عليه أبداً. استرجع دائماً إلى قرص آخر (البرنامج يرفض نفس القرص).
-- مجاني، بلا مفتاح ولا حد 2GB.
+
+### مميزات أخرى
+بحث بالاسم أو المجلد، فلترة حسب النوع، معاينة، فحص سلامة الملف (سليم / جزئي / ممسوح)، حفظ النتائج (`.rzscan`) وفتحها لاحقاً، تصدير قائمة CSV. القرص المفحوص **يُقرأ فقط** ولا يُكتب عليه أبداً، والبرنامج يرفض الاسترجاع إلى نفس القرص. مجاني، بلا مفتاح ولا حد 2GB.
 
 ### حدود صريحة (اقرأها)
-- النسخة **لم تُجرَّب على Windows حقيقي** ولا على قرص حقيقي. الاختبارات على صور أقراص أنشأناها بسكربتات (الموجودة في `tests/`) على لينكس.
+- النسخة **لم تُجرَّب على Windows حقيقي** ولا على قرص حقيقي. الاختبارات على صور أقراص أنشأناها بسكربتات (في `tests/`) على لينكس، وهي تتبع المواصفات لكن الأقراص الحقيقية أكثر تعقيداً.
 - **SSD مع TRIM:** الملفات المحذوفة غالباً تضيع نهائياً، لا ضمان.
-- exFAT: الفحص بالأسماء جديد وجُرّب على صورة قرص مولَّدة فقط.
-- NTFS: الملفات المضغوطة والمشفّرة والتي لها attribute list (تجزئة شديدة) لا تُسترجع بالاسم.
-- الملفات المجزّأة في FAT قد تخرج تالفة. الملفات التي كُتب فوقها لا تُسترجع.
-- بدون Pause/Resume؛ النتائج المحفوظة تُفتح فقط ما دامت الملفات المستخرجة موجودة. لا يوجد مثبّت (Installer) بعد، فقط نسخة محمولة. شغّل البرنامج **كمسؤول**.
+- في FAT وexFAT يُفترض أن الملف المحذوف كان متصلاً؛ الملفات المجزّأة قد تخرج تالفة. الملفات التي كُتب فوقها لا تُسترجع.
+- NTFS: الملفات المضغوطة والمشفّرة لا تُسترجع بالاسم. الملفات شديدة التجزئة (سجلات MFT إضافية) مدعومة لكن جُرّبت على صورة مولَّدة فقط.
+- أقسام MBR الممتدة (Extended/Logical) لا تُفحص بعد.
+- بدون إيقاف مؤقت/استئناف. النتائج المحفوظة تُفتح فقط ما دامت الملفات المستخرجة موجودة. لا يوجد مثبّت (Installer) بعد، فقط نسخة محمولة.
+
+---
 
 ## English
 
-### What it does
-- **Quick named scan (FAT + NTFS + exFAT):** an original scanner that restores deleted files with their **original names and folder paths** (including deleted folders), follows fragmented NTFS data runs, and flags overwritten files that cannot be recovered.
+### How to use
+1. Download the zip from **Releases**, unzip, right-click `REZZIG-Restore.exe` and choose **Run as administrator**.
+2. Pick the drive or USB stick where the files were lost. **Do not write anything new to it.**
+3. Pick a scan mode (button at the bottom), then press Start.
+4. Select files, press Recover, and choose a folder on a **different drive**.
+
+### Scan modes
+- **Quick named scan (FAT + NTFS + exFAT):** an original scanner that restores deleted files with their **original names and folder paths** (including deleted folders), rebuilds fragmented NTFS files, and flags overwritten files that cannot be recovered. Whole-disk sources (MBR or GPT) are supported: each partition is scanned.
 - **Free-space / deep RAW scan:** uses the official PhotoRec engine (480+ formats) for formatted or damaged disks. Names are not restored in this mode.
-- Whole-disk sources (MBR or GPT): every partition is scanned. Extended/logical MBR partitions are not walked yet.
-- Save results (.rzscan, points to the extracted files of the session) and reopen later, export CSV list.
-- Search box (name or folder), preview, type filters, per-file integrity check (good / partial), recover to a folder.
-- **The scanned disk is opened read-only.** Always recover to a different drive (the app refuses the same drive letter).
-- Free, no key, no 2 GB cap.
+
+### Other features
+Search by name or folder, type filters, preview, per-file integrity check (good / partial / overwritten), save results (`.rzscan`) and reopen later, CSV export. The scanned disk is opened **read-only**, and the app refuses to recover onto the same drive. Free, no key, no 2 GB cap.
 
 ### Honest limits
-- **Not tested on real Windows or real disks.** Tests ran on Linux against disk images generated by the scripts in `tests/` (so they follow the specs, but real volumes are messier).
+- **Not tested on real Windows or real disks.** Tests ran on Linux against disk images generated by the scripts in `tests/`. They follow the specs, but real volumes are messier.
 - **SSD with TRIM:** deleted data is often gone for good. No guarantee.
-- exFAT named scan is new and tested only on a generated image. It assumes deleted files were contiguous.
-- NTFS compressed, encrypted and attribute-list (very fragmented) files are not recovered by name.
-- Fragmented FAT files may come back damaged. Overwritten data cannot be recovered.
-- No pause/resume; saved scans only reopen while the session's extracted files still exist, no installer yet (portable zip). Run as administrator.
+- FAT and exFAT assume the deleted file was contiguous; fragmented files may come back damaged. Overwritten data cannot be recovered.
+- NTFS compressed and encrypted files are not recovered by name. Very fragmented files (extension MFT records) are supported but tested only on a generated image.
+- Extended/logical MBR partitions are not scanned yet.
+- No pause/resume. Saved results only reopen while the session's extracted files still exist. No installer yet (portable zip).
 
-## Tests (reproducible)
-`tests/fat32/`, `tests/ntfs/` and `tests/exfat/` contain the image generators and results. Example (NTFS): 4 of 4 recoverable deleted files restored byte-identical (sha256) incl. fragmented, resident and Arabic-named files; 1 overwritten file correctly flagged. Source image hash unchanged after scan.
+---
 
-![ntfs](docs/ntfs-results.png)
-![fat32](docs/fat32-results.png)
-![exfat](docs/exfat-results.png)
+## Tests
+`tests/` has the generators and results: `fat32/`, `ntfs/`, `exfat/`, `wholedisk/` (MBR and GPT). Each test scans a read-only generated image and compares the sha256 of every recovered file with the original. Example (NTFS): 5 of 5 recoverable deleted files restored byte-identical (fragmented, very fragmented, resident, Arabic-named, inside deleted folders), 1 overwritten file flagged. Source image hash unchanged after the scan.
 
 ## Run from source
 ```
 npm install
 npm start
 ```
-The recovery engines are not stored in this repo. The release zip bundles unmodified official PhotoRec/TestDisk 7.2 (see below). For dev, put the official Windows build in `engines/win/`.
+Engines are not stored in this repo. The release zip bundles unmodified official PhotoRec/TestDisk 7.2. For development, put the official Windows build in `engines/win/`.
 
 ## Licences
 - Our code: **MIT** (`LICENSE`).
@@ -65,4 +78,4 @@ The recovery engines are not stored in this repo. The release zip bundles unmodi
 - Electron (MIT) and Chromium licences ship with the release.
 - Clean-room: no code, text or assets copied from any commercial recovery product.
 
-By REZZIG INFORMATIQUE — Barhoum, M'Sila, Algeria.
+By REZZIG INFORMATIQUE, Barhoum, M'Sila, Algeria.

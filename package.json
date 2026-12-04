@@ -1,7 +1,7 @@
 {
   "name": "rezzig-restore",
   "productName": "مسترجع رزيق - REZZIG Recovery",
-  "version": "1.3.0-beta",
+  "version": "1.4.1-beta",
   "description": "Arabic data-recovery app on PhotoRec/TestDisk engines (GPL engines by CGSecurity)",
   "main": "src/main.js",
   "license": "MIT",
