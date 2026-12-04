@@ -1,0 +1,34 @@
+name: build-windows-beta
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble portable build (pinned, checksum-verified downloads)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Invoke-WebRequest https://github.com/electron/electron/releases/download/v33.4.11/electron-v33.4.11-win32-x64.zip -OutFile electron.zip
+          if ((Get-FileHash electron.zip -Algorithm SHA256).Hash.ToLower() -ne 'f64c8a5a81d9b420b636fdba13e180f49d69f2198e1d86a8b01f858b17a9483c') { throw 'electron checksum mismatch' }
+          Invoke-WebRequest https://www.cgsecurity.org/testdisk-7.2.win64.zip -OutFile testdisk.zip
+          if ((Get-FileHash testdisk.zip -Algorithm SHA256).Hash.ToLower() -ne 'e97e203ce77b6b1a3a37d01beccf069dc6c4632b579ffbb82ae739cdda229f38') { throw 'testdisk checksum mismatch' }
+          Expand-Archive electron.zip REZZIG-Restore
+          Expand-Archive testdisk.zip td
+          Rename-Item REZZIG-Restore/electron.exe REZZIG-Restore.exe
+          New-Item -ItemType Directory REZZIG-Restore/resources/app/engines/win -Force | Out-Null
+          Copy-Item td/testdisk-7.2/* REZZIG-Restore/resources/app/engines/win/ -Recurse
+          Copy-Item src REZZIG-Restore/resources/app/src -Recurse
+          Copy-Item package.json REZZIG-Restore/resources/app/
+          Copy-Item LICENSE,THIRD-PARTY-NOTICES.md,README.md REZZIG-Restore/
+          Compress-Archive REZZIG-Restore rezzig-restore-win-x64-beta.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-beta
+          name: rezzig-restore v1.0.0-beta (pre-release)
+          prerelease: true
+          files: rezzig-restore-win-x64-beta.zip
+          body: "BETA. Not tested on real Windows hardware. See README limits. Bundles unmodified PhotoRec/TestDisk 7.2 (GPL), see THIRD-PARTY-NOTICES.md."
