@@ -28,8 +28,8 @@ jobs:
           Compress-Archive REZZIG-Restore rezzig-restore-win-x64-beta.zip
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-beta
-          name: rezzig-restore v1.0.0-beta (pre-release)
+          tag_name: v1.3.0-beta
+          name: rezzig-restore v1.3.0-beta (pre-release)
           prerelease: true
           files: rezzig-restore-win-x64-beta.zip
           body: "BETA. Not tested on real Windows hardware. See README limits. Bundles unmodified PhotoRec/TestDisk 7.2 (GPL), see THIRD-PARTY-NOTICES.md."
