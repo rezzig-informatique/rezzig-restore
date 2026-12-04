@@ -1,0 +1,1 @@
+Whole-disk images (MBR with NTFS+FAT32 partitions, GPT with exFAT) are built by concatenating the images from the other test generators at 1 MiB offsets and writing a partition table. See report.txt for results.

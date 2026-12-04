@@ -1,0 +1,16 @@
+MBR disk, partition1 NTFS
+MATCH   /partition1/Documents/تقرير 2024.docx
+MATCH   /partition1/Photos/holiday.jpg
+MATCH   /partition1/tiny note.txt
+ABSENT(overwritten, expected) /partition1/overwritten.dat
+MATCH   /partition1/Annual Report Final.pdf
+MBR disk, partition2 FAT32
+MATCH   /partition2/ملف مهم.pdf
+MATCH   /partition2/Photos/Holiday photo 2024.jpg
+MATCH   /partition2/Photos/wedding_report_final_version.docx
+MATCH   /partition2/OldWork/budget 2023.csv
+ABSENT(overwritten, expected) /partition2/Photos/lost-overwritten.bin
+GPT disk, partition1 exFAT
+MATCH   /partition1/ملف.docx
+MATCH   /partition1/Camera/IMG_2024_long_file_name_for_testing.jpg
+ABSENT(overwritten, expected) /partition1/Camera/lost.bin
