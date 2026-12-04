@@ -142,8 +142,3 @@ function parseBootBuf(b) {
     rootClus: type === 32 ? b.readUInt32LE(44) : 0, csize: bps * spc };
 }
 module.exports = { scanFat };
-if (require.main === module) {
-  let r = require('./ntfsscan').scanNtfs(process.argv[2], process.argv[3]);
-  if (!r.ok && r.error === 'not-ntfs') r = scanFat(process.argv[2], process.argv[3]);
-  if (process.argv[4]) fs.writeFileSync(process.argv[4], JSON.stringify(r)); else console.log(JSON.stringify(r, null, 1));
-}

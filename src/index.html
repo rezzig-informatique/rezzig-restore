@@ -30,7 +30,8 @@
     </div>
     <div class="footer">
       <div style="display:flex;gap:10px">
-        <button class="btn sec" id="btnDeep">النمط: فحص سريع بالأسماء (FAT وNTFS)</button>
+        <button class="btn sec" id="btnDeep">النمط: فحص سريع بالأسماء (FAT وNTFS وexFAT)</button>
+        <button class="btn sec" id="btnLoadScan">فتح نتائج محفوظة</button>
         <button class="btn sec" id="btnImage">فتح صورة قرص (.img/.dd)</button>
       </div>
       <button class="btn" id="btnScan" disabled>ابدأ الفحص ⬅</button>
@@ -61,7 +62,7 @@
     <p class="sub"><span style="color:#2e9e5b;font-weight:700">● سليم</span> = ملف كامل &nbsp;·&nbsp; <span style="color:#c07d10;font-weight:700">● جزئي</span> = قد ينقصه جزء &nbsp;·&nbsp; أسماء الملفات المحذوفة تُفقد غالباً بعد الفورمات، راجع بالمعاينة.</p>
     <div class="results">
       <div class="cats" id="catList"></div>
-      <div class="files" id="fileGrid"></div>
+      <div style="flex:1;display:flex;flex-direction:column;min-width:0"><input id="searchBox" placeholder="🔍 بحث بالاسم أو المجلد…" style="width:100%;padding:8px 12px;margin-bottom:10px;border:1px solid #d5dbe6;border-radius:8px;font:inherit;box-sizing:border-box"><div class="files" id="fileGrid" style="flex:1"></div></div>
       <div class="preview" id="previewPane">
         <div class="pv" id="pvBox">—</div>
         <div class="t" id="pvName">اختر ملفاً</div>
@@ -74,6 +75,8 @@
     </div>
     <div class="footer"><span style="font-size:13px;color:#5b6b85" id="selInfo">المحدد: 0</span>
       <div style="display:flex;gap:10px">
+        <button class="btn sec" id="btnSaveScan">حفظ النتائج</button>
+        <button class="btn sec" id="btnCsv">CSV</button>
         <button class="btn sec" id="btnSelAll">تحديد الكل</button>
         <button class="btn" id="btnRecover">استرجاع المحدد ⬅</button>
       </div>

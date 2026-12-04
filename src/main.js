@@ -57,7 +57,7 @@ function listDrivesLinux() {
   return new Promise((resolve) => {
     if (process.env.RZ_TEST_IMAGE) {
       const p = process.env.RZ_TEST_IMAGE;
-      return resolve({ ok: true, drives: [{ id: p, letter: '', name: 'صورة اختبار TESTLAB', fs: 'ext4', size: fs.statSync(p).size, free: 0, kind: 'IMG', rawType: 'test' }] });
+      return resolve({ ok: true, drives: [{ id: p, letter: '', name: 'صورة قرص تجريبية', fs: (() => { try { const b = Buffer.alloc(512); const f = fs.openSync(p, 'r'); fs.readSync(f, b, 0, 512, 0); fs.closeSync(f); const o = b.toString('latin1', 3, 11); return o === 'NTFS    ' ? 'NTFS' : o === 'EXFAT   ' ? 'exFAT' : 'FAT'; } catch { return '?'; } })(), size: fs.statSync(p).size, free: 0, kind: 'USB', rawType: 'test' }] });
     }
     execFile('lsblk', ['-J', '-o', 'NAME,LABEL,FSTYPE,SIZE,FSAVAIL,MOUNTPOINT,TYPE,TRAN'], { timeout: 15000 }, (err, stdout) => {
       if (err) return resolve({ ok: false, error: String(err), drives: [] });
@@ -209,7 +209,7 @@ function startQuickScan(event, opts, sessionDir) {
   const outDir = path.join(sessionDir, 'named');
   const resFile = path.join(sessionDir, 'named.json');
   const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };
-  const proc = spawn(process.execPath, [path.join(__dirname, 'fatscan.js'), opts.device, outDir, resFile], { env, windowsHide: true });
+  const proc = spawn(process.execPath, [path.join(__dirname, 'scanany.js'), opts.device, outDir, resFile], { env, windowsHide: true });
   scan = { proc, sessionDir, device: opts.device, mode: 'quick', deviceSize: opts.deviceSize || 0 };
   let errTxt = '';
   proc.stderr.on('data', d => { errTxt += d; });
@@ -280,6 +280,35 @@ function setupIpc() {
       catch (err) { out.push({ name: f.name, ok: false, error: String(err) }); }
     }
     return { ok: true, saved: out };
+  });
+  ipcMain.handle('save-scan', async (e, { files, target, csv }) => {
+    let t = target;
+    if (!t) {
+      const r = await dialog.showSaveDialog(win, { defaultPath: csv ? 'rezzig-results.csv' : 'scan.rzscan', filters: [csv ? { name: 'CSV', extensions: ['csv'] } : { name: 'REZZIG scan', extensions: ['rzscan'] }] });
+      if (r.canceled) return { ok: false, canceled: true };
+      t = r.filePath;
+    }
+    if (csv) {
+      const q = (s) => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+      const rows = ['name,folder,size_bytes,status,modified'].concat(files.map(f => [f.name, f.dir || '', f.size, f.quality, f.mtime || ''].map(q).join(',')));
+      fs.writeFileSync(t, '\ufeff' + rows.join('\r\n'));
+    } else {
+      fs.writeFileSync(t, JSON.stringify({ app: 'rezzig-restore', version: 1, savedAt: new Date().toISOString(), files }));
+    }
+    return { ok: true, path: t };
+  });
+  ipcMain.handle('load-scan', async (e, { target } = {}) => {
+    let t = target;
+    if (!t) {
+      const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'REZZIG scan', extensions: ['rzscan'] }] });
+      if (r.canceled) return { ok: false, canceled: true };
+      t = r.filePaths[0];
+    }
+    let d; try { d = JSON.parse(fs.readFileSync(t, 'utf8')); } catch { return { ok: false, error: 'bad-file' }; }
+    if (!d || d.app !== 'rezzig-restore' || !Array.isArray(d.files)) return { ok: false, error: 'bad-file' };
+    // keep only entries whose extracted data still exists
+    const files = d.files.filter(f => f && typeof f.name === 'string' && (f.quality === 'overwritten' || (f.path && fs.existsSync(f.path))));
+    return { ok: true, files, missing: d.files.length - files.length };
   });
   ipcMain.handle('open-path', (e, p) => shell.openPath(p));
   ipcMain.handle('engine-info', () => ({

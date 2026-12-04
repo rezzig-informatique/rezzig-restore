@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('rz', {
   pickImage: () => ipcRenderer.invoke('pick-image'),
   previewFile: (p) => ipcRenderer.invoke('preview-file', p),
   recoverFiles: (args) => ipcRenderer.invoke('recover-files', args),
+  saveScan: (a) => ipcRenderer.invoke('save-scan', a),
+  loadScan: (a) => ipcRenderer.invoke('load-scan', a),
   openPath: (p) => ipcRenderer.invoke('open-path', p),
   engineInfo: () => ipcRenderer.invoke('engine-info'),
   onProgress: (cb) => ipcRenderer.on('scan-progress', (e, d) => cb(d)),

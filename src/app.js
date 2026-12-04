@@ -5,7 +5,7 @@ const state = {
   files: [], selectedFiles: new Set(), cat: 'all', dest: null, scanStart: 0, sessionDir: null
 };
 const FAMILY_LABELS = { all: 'الكل', photos: 'صور', videos: 'فيديو', audio: 'صوت', docs: 'مستندات', archives: 'أرشيف', other: 'أخرى' };
-const MODE_LABEL = { quick: 'النمط: فحص سريع بالأسماء (FAT وNTFS)', freespace: 'النمط: فحص المساحة الحرة (RAW)', wholespace: 'النمط: فحص عميق (كل القرص)' };
+const MODE_LABEL = { quick: 'النمط: فحص سريع بالأسماء (FAT وNTFS وexFAT)', freespace: 'النمط: فحص المساحة الحرة (RAW)', wholespace: 'النمط: فحص عميق (كل القرص)' };
 const QUALITY = { overwritten: ['● ممسوح (لا يُستعاد)', '#c0392b'], good: ['● سليم', '#2e9e5b'], partial: ['● جزئي', '#c07d10'], unknown: ['● غير مؤكد', '#5b6b85'] };
 
 function show(v) {
@@ -103,7 +103,8 @@ function renderResults() {
     cats.appendChild(div);
   }
   const grid = $('#fileGrid'); grid.innerHTML = '';
-  const list = state.files.filter(f => state.cat === 'all' || f.family === state.cat);
+  const q0 = ($('#searchBox') && $('#searchBox').value || '').toLowerCase();
+  const list = state.files.filter(f => (state.cat === 'all' || f.family === state.cat) && (!q0 || (f.name + ' ' + (f.dir || '')).toLowerCase().includes(q0)));
   for (const f of list.slice(0, 400)) {
     const q = QUALITY[f.quality] || QUALITY.unknown;
     const card = document.createElement('div');
@@ -206,6 +207,22 @@ if (location.hash === '#autotest') {
     const dest = '/tmp/rz-recovered';
     const r = await window.rz.recoverFiles({ files: sel, dest });
     console.log('AUTOTEST-RECOVER', JSON.stringify(r));
+    const sv = await window.rz.saveScan({ files: state.files, target: '/tmp/rz-test.rzscan' });
+    const cv = await window.rz.saveScan({ files: state.files, target: '/tmp/rz-test.csv', csv: true });
+    const ld = await window.rz.loadScan({ target: '/tmp/rz-test.rzscan' });
+    console.log('AUTOTEST-SAVELOAD', sv.ok, cv.ok, state.files.length, ld.files.length, ld.missing);
     document.title = 'AUTOTEST-DONE ' + r.saved.filter(s => s.ok).length;
   });
 }
+
+if ($('#searchBox')) $('#searchBox').oninput = () => renderResults();
+
+$('#btnSaveScan').onclick = async () => { const r = await window.rz.saveScan({ files: state.files }); if (r.ok) alert('تم الحفظ. تبقى الملفات المستخرجة في مجلد الجلسة المؤقت: لا تحذفه إن أردت فتح النتائج لاحقاً.'); };
+$('#btnCsv').onclick = async () => { await window.rz.saveScan({ files: state.files, csv: true }); };
+$('#btnLoadScan').onclick = async () => {
+  const r = await window.rz.loadScan({});
+  if (!r.ok) { if (!r.canceled) alert('ملف نتائج غير صالح'); return; }
+  state.files = r.files; state.selectedFiles = new Set(r.files.filter(f => f.quality !== 'overwritten').map(f => f.id)); state.cat = 'all';
+  renderResults(); show('v3');
+  if (r.missing) alert('تعذّر العثور على ' + r.missing + ' ملف(ات) مستخرجة (حُذف مجلد الجلسة).');
+};
