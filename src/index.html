@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>مسترجع رزيق</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="titlebar">
+    <div class="logo">ر</div><h1>مُسترجِع رزيق</h1><small>REZZIG Recovery</small>
+    <div class="ver">الإصدار 1.0 — مجاني ومفتوح</div>
+  </div>
+
+  <!-- view 1: drive picker -->
+  <div class="view on" id="v1">
+    <div class="steps"><div class="on">١ · اختيار القرص</div><div>٢ · الفحص</div><div>٣ · النتائج</div><div>٤ · الاسترجاع</div></div>
+    <div id="adminWarn" class="warnbar hidden">شغّل البرنامج «كمسؤول» (زر يمين → Run as administrator) حتى يتمكن من قراءة الأقراص.</div>
+    <h2 class="step">أين فقدت ملفاتك؟</h2>
+    <p class="sub">اختر القرص أو الذاكرة التي كانت عليها الملفات المحذوفة، ثم اضغط «ابدأ الفحص». لا تُسجل أي شيء جديد على ذلك القرص.</p>
+    <div class="drives" id="driveList"></div>
+    <div class="fam-picks" id="famPicks">
+      <b style="font-size:14px;align-self:center">أنواع الملفات:</b>
+      <label><input type="checkbox" value="photos" checked>صور</label>
+      <label><input type="checkbox" value="videos" checked>فيديو</label>
+      <label><input type="checkbox" value="audio" checked>صوت</label>
+      <label><input type="checkbox" value="docs" checked>مستندات</label>
+      <label><input type="checkbox" value="archives" checked>أرشيف</label>
+    </div>
+    <div class="footer">
+      <div style="display:flex;gap:10px">
+        <button class="btn sec" id="btnDeep">النمط: فحص سريع بالأسماء (FAT وNTFS)</button>
+        <button class="btn sec" id="btnImage">فتح صورة قرص (.img/.dd)</button>
+      </div>
+      <button class="btn" id="btnScan" disabled>ابدأ الفحص ⬅</button>
+    </div>
+  </div>
+
+  <!-- view 2: scanning -->
+  <div class="view" id="v2">
+    <div class="steps"><div>١ · اختيار القرص</div><div class="on">٢ · الفحص</div><div>٣ · النتائج</div><div>٤ · الاسترجاع</div></div>
+    <h2 class="step">الفحص جارٍ…</h2>
+    <p class="sub" id="scanSub">لا تُغلق البرنامج ولا تستعمل القرص أثناء الفحص.</p>
+    <div class="progress-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:14px;"><b id="scanTitle">فحص</b><span id="scanPct" style="color:#0d47a1;font-weight:800">…</span></div>
+      <div class="bigbar"><i id="scanBar" style="width:3%"></i></div>
+      <div style="font-size:12px;color:#5b6b85" id="scanDetail">بدء الفحص…</div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="stFound">0</div><div class="l">ملفاً وُجد حتى الآن</div></div>
+        <div class="stat"><div class="n" id="stElapsed">0:00</div><div class="l">الوقت المنقضي</div></div>
+      </div>
+    </div>
+    <div class="footer"><button class="btn sec" id="btnStop">إيقاف وعرض ما وُجد</button></div>
+  </div>
+
+  <!-- view 3: results -->
+  <div class="view" id="v3">
+    <div class="steps"><div>١ · اختيار القرص</div><div>٢ · الفحص</div><div class="on">٣ · النتائج</div><div>٤ · الاسترجاع</div></div>
+    <h2 class="step" id="resTitle">النتائج</h2>
+    <p class="sub"><span style="color:#2e9e5b;font-weight:700">● سليم</span> = ملف كامل &nbsp;·&nbsp; <span style="color:#c07d10;font-weight:700">● جزئي</span> = قد ينقصه جزء &nbsp;·&nbsp; أسماء الملفات المحذوفة تُفقد غالباً بعد الفورمات، راجع بالمعاينة.</p>
+    <div class="results">
+      <div class="cats" id="catList"></div>
+      <div class="files" id="fileGrid"></div>
+      <div class="preview" id="previewPane">
+        <div class="pv" id="pvBox">—</div>
+        <div class="t" id="pvName">اختر ملفاً</div>
+        <table>
+          <tr><td>الحجم</td><td id="pvSize">—</td></tr>
+          <tr><td>النوع</td><td id="pvType">—</td></tr>
+          <tr><td>الحالة</td><td id="pvQuality">—</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="footer"><span style="font-size:13px;color:#5b6b85" id="selInfo">المحدد: 0</span>
+      <div style="display:flex;gap:10px">
+        <button class="btn sec" id="btnSelAll">تحديد الكل</button>
+        <button class="btn" id="btnRecover">استرجاع المحدد ⬅</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- view 4: recover -->
+  <div class="view" id="v4">
+    <div class="steps"><div>١ · اختيار القرص</div><div>٢ · الفحص</div><div>٣ · النتائج</div><div class="on">٤ · الاسترجاع</div></div>
+    <div class="dialog">
+      <h2 class="step">أين نحفظ الملفات المسترجعة؟</h2>
+      <p class="sub">قاعدة مهمة: لا تحفظ أبداً على نفس القرص الذي فقدت منه — اختر قرصاً آخر.</p>
+      <div class="path-pick"><div class="p" id="destPath">لم يُختر مجلد بعد</div><button class="btn sec" id="btnDest">اختيار…</button></div>
+      <button class="btn" id="btnDoRecover" disabled>استرجاع الآن</button>
+      <div class="success hidden" id="successBox">
+        <div class="ck">✓</div>
+        <div style="font-size:18px;font-weight:800" id="successTitle"></div>
+        <div style="font-size:13px;color:#5b6b85;margin-top:6px" id="successDetail"></div>
+      </div>
+      <div class="note">نصيحة: انسخ الملفات المهمة إلى مكانين (قرص خارجي + سحابة) حتى لا تحتاج الاسترجاع مرة أخرى.</div>
+    </div>
+    <div class="footer"><button class="btn sec" id="btnOpenDest" disabled>فتح مجلد الاسترجاع</button><button class="btn sec" id="btnAgain">فحص جديد</button></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
