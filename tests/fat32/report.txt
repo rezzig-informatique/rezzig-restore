@@ -1,0 +1,5 @@
+MATCH   /ملف مهم.pdf 9016 bytes d4b4ea53a972
+MATCH   /Photos/Holiday photo 2024.jpg 20006 bytes 0ae68b55d39f
+MATCH   /Photos/wedding_report_final_version.docx 14000 bytes 3a0892676621
+MATCH   /OldWork/budget 2023.csv 3600 bytes 52432adcdea7
+ABSENT(overwritten, expected)  /Photos/lost-overwritten.bin 9000 bytes -
