@@ -26,10 +26,50 @@ jobs:
           Copy-Item LICENSE REZZIG-Restore/LICENSE-rezzig-restore
           Copy-Item THIRD-PARTY-NOTICES.md,README.md REZZIG-Restore/
           Compress-Archive REZZIG-Restore rezzig-restore-win-x64-beta.zip
+      - name: Checksums
+        shell: pwsh
+        run: (Get-FileHash rezzig-restore-win-x64-beta.zip -Algorithm SHA256).Hash.ToLower() | Out-File -Encoding ascii SHA256SUMS-win10-11.txt
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.0-beta
-          name: rezzig-restore v1.3.0-beta (pre-release)
+          tag_name: v1.4.1-beta
+          name: rezzig-restore v1.4.1-beta (pre-release)
           prerelease: true
-          files: rezzig-restore-win-x64-beta.zip
+          files: |
+            rezzig-restore-win-x64-beta.zip
+            SHA256SUMS-win10-11.txt
           body: "BETA. Not tested on real Windows hardware. See README limits. Bundles unmodified PhotoRec/TestDisk 7.2 (GPL), see THIRD-PARTY-NOTICES.md."
+
+  win7:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble portable build for Win7 (Electron 22.3.27, Chromium 108, checksum-verified)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Invoke-WebRequest https://github.com/electron/electron/releases/download/v22.3.27/electron-v22.3.27-win32-x64.zip -OutFile electron.zip
+          if ((Get-FileHash electron.zip -Algorithm SHA256).Hash.ToLower() -ne 'ad723ed7dad32f9459f7a9de1fd6d718cf713c4809c2431503bea62ce8f786e6') { throw 'electron checksum mismatch' }
+          Invoke-WebRequest https://www.cgsecurity.org/testdisk-7.2.win64.zip -OutFile testdisk.zip
+          if ((Get-FileHash testdisk.zip -Algorithm SHA256).Hash.ToLower() -ne 'e97e203ce77b6b1a3a37d01beccf069dc6c4632b579ffbb82ae739cdda229f38') { throw 'testdisk checksum mismatch' }
+          Expand-Archive electron.zip REZZIG-Restore
+          Expand-Archive testdisk.zip td
+          Rename-Item REZZIG-Restore/electron.exe REZZIG-Restore.exe
+          New-Item -ItemType Directory REZZIG-Restore/resources/app/engines/win -Force | Out-Null
+          Copy-Item td/testdisk-7.2/* REZZIG-Restore/resources/app/engines/win/ -Recurse
+          Copy-Item src REZZIG-Restore/resources/app/src -Recurse
+          Copy-Item package.json REZZIG-Restore/resources/app/
+          Copy-Item LICENSE REZZIG-Restore/LICENSE-rezzig-restore
+          Copy-Item THIRD-PARTY-NOTICES.md,README.md REZZIG-Restore/
+          Compress-Archive REZZIG-Restore rezzig-restore-win7-x64-beta.zip
+      - name: Checksums
+        shell: pwsh
+        run: (Get-FileHash rezzig-restore-win7-x64-beta.zip -Algorithm SHA256).Hash.ToLower() | Out-File -Encoding ascii SHA256SUMS-win7.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.4.1-beta
+          name: rezzig-restore v1.4.1-beta (pre-release)
+          prerelease: true
+          files: |
+            rezzig-restore-win7-x64-beta.zip
+            SHA256SUMS-win7.txt
+          body: "BETA. Not tested on real Windows hardware. See README limits. Bundles unmodified PhotoRec/TestDisk 7.2 (GPL), see THIRD-PARTY-NOTICES.md. Win7 zip uses Electron 22.3.27 (Chromium 108, no security patches)."
