@@ -3,3 +3,4 @@ MATCH   /Photos/holiday.jpg 30005 bytes, fragments: 2
 MATCH   /tiny note.txt 140 bytes, fragments: 0
 ABSENT(overwritten, expected) /overwritten.dat 12000 bytes, fragments: 1
 MATCH   /Annual Report Final.pdf 20009 bytes, fragments: 1
+MATCH   /big fragmented video.mp4 150012 bytes, fragments: 7
