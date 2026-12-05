@@ -29,7 +29,7 @@ function partitions(img) {
       const lba = Number(gptHdr.readBigUInt64LE(72)), n = gptHdr.readUInt32LE(80), sz = gptHdr.readUInt32LE(84);
       const tbl = readAt(fd, lba * 512, Math.min(n, 256) * sz);
       for (let i = 0; i < Math.min(n, 256); i++) {
-        const e = tbl.subarray(i * sz, (i + 1) * sz); if (e.length < 48 || e.every(x => x === 0, 0, 16) && e.subarray(0, 16).every(x => x === 0)) continue;
+        const e = tbl.subarray(i * sz, (i + 1) * sz); if (e.length < 48 || e.subarray(0, 16).every(x => x === 0)) continue; // unused entry
         parts.push({ n: parts.length + 1, offset: Number(e.readBigUInt64LE(32)) * 512 });
       }
       return parts;

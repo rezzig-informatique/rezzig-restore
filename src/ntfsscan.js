@@ -49,7 +49,7 @@ function parseRecord(rec) {
       out.mtime = Number(rec.readBigUInt64LE(c + 16));
     } else if (type === 0x80 && nlen === 0) {
       if (!nonres) { const co = o + rec.readUInt16LE(o + 20), cl = rec.readUInt32LE(o + 16); out.data = { resident: rec.subarray(co, co + cl), size: cl, flags }; }
-      else out.data = { runs: parseRuns(rec, o + rec.readUInt16LE(o + 32)), size: Number(rec.readBigUInt64LE(o + 48)), flags };
+      else out.data = { runs: parseRuns(rec, o + rec.readUInt16LE(o + 32)), size: Number(rec.readBigUInt64LE(o + 48)), flags, svcn: Number(rec.readBigUInt64LE(o + 16)) };
     }
     o += len;
   }
@@ -85,11 +85,12 @@ function scanNtfs(imagePath, outDir, opts = {}) {
   const used = (c) => bitmap ? ((bitmap[c >> 3] >> (c & 7)) & 1) === 1 : false;
 
   const total = Math.floor(mftBuf.length / recSize);
-  const dirs = new Map(); const cand = [];
+  const dirs = new Map(); const cand = []; const ext = new Map(); // base record -> extension data extents
   for (let i = 0; i < total; i++) {
     const rec = Buffer.from(mftBuf.subarray(i * recSize, (i + 1) * recSize));
     if (rec.toString('latin1', 0, 4) !== 'FILE' || !applyFixups(rec, bps)) continue;
     let p; try { p = parseRecord(rec); } catch { continue; }
+    if (p.base !== 0 && p.data && p.data.runs) { if (!ext.has(p.base)) ext.set(p.base, []); ext.get(p.base).push(p.data); continue; }
     const nm = p.names.length ? bestName(p.names) : null;
     if (!nm) continue;
     if (p.isDir) dirs.set(i, { name: nm.name, parent: nm.parent, deleted: !p.inUse });
@@ -105,7 +106,11 @@ function scanNtfs(imagePath, outDir, opts = {}) {
   const out = [];
   for (const { i, p, nm } of cand) {
     const dir = dirPath(nm.parent) || '/';
-    const d = p.data; let quality = 'good', clusters = 0, usedN = 0;
+    const d = p.data;
+    if (d.runs && ext.has(i)) { // very fragmented file: run list continues in extension records (ordered by starting VCN)
+      const parts = [d].concat(ext.get(i)).sort((a, b) => a.svcn - b.svcn);
+      d.runs = [].concat(...parts.map(x => x.runs)); d.extended = true;
+    } let quality = 'good', clusters = 0, usedN = 0;
     if (d.flags & 0x4001 || d.flags & 0x8000) { out.push({ name: nm.name, dir, size: d.size, quality: 'unsupported', path: null }); continue; } // compressed / encrypted / sparse-flagged
     if (d.runs) for (const r of d.runs) if (r.lcn !== null) for (let k = 0; k < r.len; k++) { clusters++; if (used(r.lcn + k)) usedN++; }
     if (d.runs) quality = usedN === 0 ? 'good' : usedN === clusters ? 'overwritten' : 'partial';
