@@ -81,6 +81,7 @@ window.rz.onProgress(({ count, pct }) => {
 window.rz.onDone((res) => {
   if (!res.ok) { alert('انتهى الفحص بخطأ: ' + (res.error || 'غير معروف')); show('v1'); return; }
   state.files = res.files || [];
+  if (!state.files.length) alert('لم يُعثر على ملفات محذوفة بأسمائها في هذا القرص.' + (res.note === 'not-fat' ? ' (نظام الملفات غير معروف أو القرص مهيّأ.)' : '') + '\nجرّب النمط «فحص المساحة الحرة» أو «فحص عميق» (استرجاع RAW بدون أسماء).');
   state.selectedFiles = new Set(state.files.filter(f => f.quality !== 'overwritten').map(f => f.id));
   state.cat = 'all';
   renderResults();
@@ -111,7 +112,7 @@ function renderResults() {
     card.className = 'file';
     card.innerHTML = `<div class="chk${state.selectedFiles.has(f.id) ? '' : ' off'}">✓</div>
       <div class="thumb" data-ext="${f.ext}" style="font-size:15px;font-weight:800;color:#5b6b85">${f.ext.toUpperCase()}</div>
-      <div class="fn" title="${f.dir ? f.dir + '/' : ''}${f.name}">${f.dir && f.dir !== '/' ? '<small style="color:#5b6b85">' + f.dir + '/</small>' : ''}${f.name}</div>
+      <div class="fn" dir="auto" title="${f.dir ? f.dir + '/' : ''}${f.name}">${f.dir && f.dir !== '/' ? '<small dir="ltr" style="color:#5b6b85;unicode-bidi:isolate">' + f.dir + '/</small> ' : ''}<span dir="auto" style="unicode-bidi:isolate">${f.name}</span></div>
       <div class="fs">${fmtSize(f.size)}</div>
       <div class="q ${f.quality === 'good' ? 'good' : 'mid'}" style="color:${q[1]}">${q[0]}</div>`;
     card.onclick = () => {
